@@ -60,52 +60,70 @@ class SearchFilterRow extends ConsumerWidget {
       pageListBuilder: (modalSheetContext) {
         return [
           SliverWoltModalSheetPage(
-            topBarTitle: const Text('Search Sheet'),
-            isTopBarLayerAlwaysVisible: true,
-            trailingNavBarWidget: IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () => Navigator.of(modalSheetContext).pop(),
-            ),
-            mainContentSliversBuilder: (context) => [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
+            hasTopBarLayer: false,
+            navBarHeight: 0,
+            useSafeArea: false,
+            mainContentSliversBuilder: (ctx) => [
+              SliverPersistentHeader(
+                floating: true,
+                pinned: false,
+                delegate: _SearchBarHeaderDelegate(),
               ),
+
               SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (_, index) => Padding(
+                  (c, i) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Center(
                       child: Icon(
                         Icons.ac_unit,
                         size: 64,
-                        color:
-                            Colors.primaries[index % Colors.primaries.length],
+                        color: Colors.primaries[i % Colors.primaries.length],
                       ),
                     ),
                   ),
                   childCount: 48,
                 ),
               ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 100),
-              )
+
+              const SliverToBoxAdapter(child: SizedBox(height: 48)),
+              // bottom padding
             ],
           ),
         ];
       },
     );
   }
+}
+
+class _SearchBarHeaderDelegate extends SliverPersistentHeaderDelegate {
+  @override
+  double get minExtent => 72;
+  @override
+  double get maxExtent => 72;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final bg = Theme.of(context).colorScheme.background;
+    return Container(
+      color: bg,
+      padding: const EdgeInsets.all(16),
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: 'Search...',
+          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      false;
 }
 
 class SearchSheetButton extends StatelessWidget {
