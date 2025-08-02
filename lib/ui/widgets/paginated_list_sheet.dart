@@ -10,6 +10,7 @@ class PaginatedListSheet {
     required ProviderBase<AsyncValue<List<T>>> listProvider,
     required PaginationController<T, int> controller,
     required Widget Function(T item, int index) itemBuilder,
+    Color? headerBackgroundColor,
     Widget? header,
     Future<void> Function()? onRefresh,
     int preloadIndex = 5,
@@ -96,19 +97,24 @@ class PaginatedListSheet {
 
 class _CustomHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget header;
-  _CustomHeaderDelegate({required this.header});
+  final Color? headerBackgroundColor;
+  _CustomHeaderDelegate({required this.header, this.headerBackgroundColor});
 
   @override
-  double get minExtent => 72;
+  double get minExtent =>
+      118; // 48 (StyledSearchBar height) + 50 (top padding) + 20 (bottom padding for safety)
   @override
-  double get maxExtent => 72;
+  double get maxExtent => 128;
 
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Padding(
-      padding: EdgeInsets.only(top: 20),
-      child: header,
+    return Container(
+      color: headerBackgroundColor ?? Theme.of(context).colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 50, bottom: 20),
+        child: header,
+      ),
     );
   }
 
