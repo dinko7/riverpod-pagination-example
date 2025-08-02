@@ -4,8 +4,9 @@ import 'package:riverpod_pagination_example/domain/repository.dart';
 import 'package:riverpod_pagination_example/ui/repositories/repositories_view_model.dart';
 import 'package:riverpod_pagination_example/ui/repositories/repository_filter_notifier.dart';
 import 'package:riverpod_pagination_example/ui/repositories/repository_item.dart';
+import 'package:riverpod_pagination_example/ui/widgets/search_bar.dart';
 import 'package:riverpod_pagination_example/ui/widgets/search_filter_row.dart';
-import 'package:riverpod_pagination_example/ui/widgets/searchable_paginated_list_sheet.dart';
+import 'package:riverpod_pagination_example/ui/widgets/paginated_list_sheet.dart';
 import 'package:riverpod_pagination_example/ui/widgets/sliver_empty_search.dart';
 import 'package:riverpod_pagination_example/ui/widgets/sliver_list_tile_shimmer.dart';
 import 'package:riverpod_pagination_example/ui/widgets/sliver_loading_spinner.dart';
@@ -43,15 +44,17 @@ class _RepositoriesScreenState extends ConsumerState<RepositoriesScreen> {
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () {
-              SearchablePaginatedListSheet.show<Repository>(
+              PaginatedListSheet.show<Repository>(
                 context: context,
                 listProvider: repositoriesViewModelProvider,
                 controller: viewModel as PaginationController<Repository, int>,
                 itemBuilder: (r, i) => RepositoryItem(repository: r),
-                onSearch: (q) {
-                  filterController.updateQuery(q);
-                  applyFilter();
-                },
+                header: StyledSearchBar(
+                  onSearch: (q) {
+                    filterController.updateQuery(q);
+                    applyFilter();
+                  },
+                ),
                 onRefresh: () async => viewModel.refresh(),
               );
             },

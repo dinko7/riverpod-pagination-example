@@ -1,18 +1,16 @@
-// searchable_paginated_list_sheet.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_pagination_example/utils/pagination_controller.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
-class SearchablePaginatedListSheet {
+class PaginatedListSheet {
   static Future<void> show<T>({
     required BuildContext context,
-    required AlwaysAliveProviderBase<AsyncValue<List<T>>> listProvider,
+    required ProviderBase<AsyncValue<List<T>>> listProvider,
     required PaginationController<T, int> controller,
     required Widget Function(T item, int index) itemBuilder,
-    required void Function(String) onSearch,
+    Widget? header,
     Future<void> Function()? onRefresh,
     int preloadIndex = 5,
     int pageSize = 10,
@@ -29,21 +27,12 @@ class SearchablePaginatedListSheet {
           resizeToAvoidBottomInset: true,
           forceMaxHeight: true,
           mainContentSliversBuilder: (modalCtx) => [
-            SliverPersistentHeader(
-              floating: true,
-              pinned: false,
-              delegate: _SearchBarHeaderDelegate(onSearch),
-            ),
-            if (onRefresh != null)
-              SliverToBoxAdapter(
-                child: Center(
-                  child: ElevatedButton(
-                    onPressed: onRefresh,
-                    child: const Text('Refresh'),
-                  ),
-                ),
+            if (header != null)
+              SliverPersistentHeader(
+                floating: true,
+                pinned: false,
+                delegate: _CustomHeaderDelegate(header: header),
               ),
-            // This SliverToBoxAdapter wraps a Consumer so we re-read the provider here
             SliverToBoxAdapter(
               child: Consumer(builder: (c, ref, _) {
                 final asyncValue = ref.watch(listProvider);
@@ -105,9 +94,9 @@ class SearchablePaginatedListSheet {
   }
 }
 
-class _SearchBarHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final void Function(String) onSearch;
-  _SearchBarHeaderDelegate(this.onSearch);
+class _CustomHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget header;
+  _CustomHeaderDelegate({required this.header});
 
   @override
   double get minExtent => 72;
@@ -117,20 +106,9 @@ class _SearchBarHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final bg = Theme.of(context).colorScheme.background;
-    return Container(
-      color: bg,
-      padding: const EdgeInsets.all(16),
-      child: TextField(
-        onChanged: onSearch,
-        decoration: InputDecoration(
-          hintText: 'Search…',
-          prefixIcon: const Icon(Icons.search),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      ),
+    return Padding(
+      padding: EdgeInsets.only(top: 20),
+      child: header,
     );
   }
 
