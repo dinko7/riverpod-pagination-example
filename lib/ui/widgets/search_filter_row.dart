@@ -10,7 +10,8 @@ class SearchFilterRow extends ConsumerWidget {
   final AlwaysAliveProviderBase<RepositoryFilter> filterProvider;
   final Function(RepositoryFilter) onFilterChanged;
 
-  const SearchFilterRow({super.key, 
+  const SearchFilterRow({
+    super.key,
     required this.onSearch,
     required this.filterProvider,
     required this.onFilterChanged,
@@ -23,7 +24,10 @@ class SearchFilterRow extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(child: StyledSearchBar(onSearch: onSearch, debounceDuration: const Duration(milliseconds: 500))),
+          Expanded(
+              child: StyledSearchBar(
+                  onSearch: onSearch,
+                  debounceDuration: const Duration(milliseconds: 500))),
           const SizedBox(width: 8),
           FilterButton(
             onTap: () {
